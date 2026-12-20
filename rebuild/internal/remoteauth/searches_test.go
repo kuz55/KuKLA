@@ -21,6 +21,7 @@ func TestRemoteSearchesSessionAndPrivacy(t *testing.T) {
             fmt.Fprint(w, `{"token":"secret-token","user":{"id":"user"}}`); return
         }
         if r.URL.Path == "/api/v1/auth/logout" { w.WriteHeader(200); return }
+        if r.URL.Path == "/api/v1/me" { fmt.Fprint(w, `{"id":"user-1","name":"Synthetic User","role":"COORDINATOR"}`); return }
         calls.Add(1)
         if r.Header.Get("Authorization") != "Bearer secret-token" { t.Error("missing authorization"); w.WriteHeader(401); return }
         if unauthorized.Load() { w.WriteHeader(401); return }
@@ -35,6 +36,8 @@ func TestRemoteSearchesSessionAndPrivacy(t *testing.T) {
     s := New(); ctx := context.Background()
     if _, err := s.Searches(ctx); err != ErrSignedOut { t.Fatalf("unsigned: %v",err) }
     if _, err := s.Login(ctx,srv.URL,"user","password"); err != nil { t.Fatal(err) }
+    me, err := s.Me(ctx)
+    if err != nil || me.ID != "user-1" || me.Role != "COORDINATOR" { t.Fatalf("identity: %#v %v", me, err) }
     list, err := s.Searches(ctx); if err != nil || len(list) != 1 || list[0].ID != searchID { t.Fatalf("list: %#v %v",list,err) }
     item, err := s.Search(ctx,searchID); if err != nil || item.Title != "Test" { t.Fatalf("detail: %#v %v",item,err) }
     before := calls.Load()
