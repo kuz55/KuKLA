@@ -21,11 +21,11 @@ func TestRemoteSearchesSessionAndPrivacy(t *testing.T) {
             fmt.Fprint(w, `{"token":"secret-token","user":{"id":"user"}}`); return
         }
         if r.URL.Path == "/api/v1/auth/logout" { w.WriteHeader(200); return }
-        if r.URL.Path == "/api/v1/me" { fmt.Fprint(w, `{"id":"user-1","name":"Synthetic User","role":"COORDINATOR"}`); return }
         calls.Add(1)
         if r.Header.Get("Authorization") != "Bearer secret-token" { t.Error("missing authorization"); w.WriteHeader(401); return }
         if unauthorized.Load() { w.WriteHeader(401); return }
         if unavailable.Load() { w.WriteHeader(503); return }
+        if r.URL.Path == "/api/v1/me" { fmt.Fprint(w, `{"id":"user-1","name":"Synthetic User","role":"COORDINATOR"}`); return }
         switch r.URL.Path {
         case "/api/v1/searches": fmt.Fprintf(w, `[{"id":%q,"title":"Test","status":"PLANNED","description":"private"}]`,searchID)
         case "/api/v1/searches/"+searchID: fmt.Fprintf(w, `{"id":%q,"title":"Test","status":"PLANNED","description":"private"}`,searchID)
