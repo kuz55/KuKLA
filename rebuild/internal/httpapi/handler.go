@@ -66,6 +66,11 @@ func NewHandler(version string, searches SearchService, profiles ProfileService,
             default: writeError(w, http.StatusBadGateway, "server unavailable")
             }
         }
+        mux.HandleFunc("GET /v1/remote/me", func(w http.ResponseWriter, r *http.Request) {
+            result, err := session.Me(r.Context())
+            if err != nil { writeRemoteError(w, err); return }
+            writeJSON(w, http.StatusOK, result)
+        })
         mux.HandleFunc("GET /v1/remote/searches", func(w http.ResponseWriter, r *http.Request) {
             result, err := session.Searches(r.Context())
             if err != nil { writeRemoteError(w, err); return }

@@ -135,6 +135,17 @@ func (s *Session) readSearches(ctx context.Context, path string, output any) err
     return nil
 }
 
+// Me refreshes the authenticated identity and role from the authoritative server.
+// The cached login response is not used as an authorization source.
+func (s *Session) Me(ctx context.Context) (User, error) {
+    var result User
+    if err := s.readSearches(ctx, "/api/v1/me", &result); err != nil { return User{}, err }
+    if strings.TrimSpace(result.ID) == "" || strings.TrimSpace(result.Role) == "" {
+        return User{}, ErrUnavailable
+    }
+    return result, nil
+}
+
 func (s *Session) Searches(ctx context.Context) ([]SearchSummary, error) {
     var result []SearchSummary
     if err := s.readSearches(ctx, "/api/v1/searches", &result); err != nil { return nil, err }
